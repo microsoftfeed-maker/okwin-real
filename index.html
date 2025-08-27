@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Color Prediction Game</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      background-color: #f4f4f9;
+      margin: 0;
+      padding: 0;
+    }
+    header {
+      background-color: #333;
+      color: white;
+      padding: 15px 0;
+    }
+    h1 {
+      margin: 0;
+    }
+    .container {
+      padding: 20px;
+    }
+    .color-box {
+      width: 200px;
+      height: 200px;
+      margin: 20px auto;
+      display: block;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    input[type="text"] {
+      padding: 10px;
+      font-size: 18px;
+      width: 250px;
+      margin-top: 10px;
+    }
+    button {
+      padding: 10px 20px;
+      font-size: 18px;
+      margin-top: 20px;
+      background-color: #28a745;
+      color: white;
+      border: none;
+      cursor: pointer;
+      border-radius: 5px;
+    }
+    button:hover {
+      background-color: #218838;
+    }
+    .result {
+      margin-top: 20px;
+      font-size: 20px;
+    }
+    .correct {
+      color: green;
+    }
+    .wrong {
+      color: red;
+    }
+    .history {
+      margin-top: 30px;
+      border-top: 2px solid #ddd;
+      padding-top: 20px;
+    }
+    .history ul {
+      list-style-type: none;
+      padding: 0;
+    }
+    .history li {
+      padding: 8px;
+      background-color: #f8f8f8;
+      margin: 5px 0;
+      border-radius: 5px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Color Prediction Game</h1>
+  </header>
+  
+  <div class="container">
+    <div class="color-box" id="colorBox"></div>
+    <p>Predict the color of the box:</p>
+    <input type="text" id="colorGuess" placeholder="Enter color name (e.g., red)">
+    <br>
+    <button onclick="checkGuess()">Submit Guess</button>
+    
+    <p class="result" id="result"></p>
+  </div>
+
+  <div class="history">
+    <h2>Prediction History</h2>
+    <ul id="historyList"></ul>
+  </div>
+
+  <script>
+    let correctColor = getRandomColor();
+    let score = 0;
+    let history = [];
+
+    // Function to generate a random color
+    function getRandomColor() {
+      const letters = '0123456789ABCDEF';
+      let color = '#';
+      for (let i = 0; i < 6; i++) {
+        color += letters[Math.floor(Math.random() * 16)];
+      }
+      return color;
+    }
+
+    // Function to check the user's guess
+    function checkGuess() {
+      const userGuess = document.getElementById('colorGuess').value.toLowerCase();
+      const resultElement = document.getElementById('result');
+      
+      // Check if the guess matches the color
+      if (userGuess === correctColor.toLowerCase()) {
+        score++;
+        resultElement.textContent = "Correct! Well done!";
+        resultElement.classList.remove('wrong');
+        resultElement.classList.add('correct');
+      } else {
+        resultElement.textContent = `Wrong guess! The color was ${correctColor}. Try again!`;
+        resultElement.classList.remove('correct');
+        resultElement.classList.add('wrong');
+      }
+
+      // Add the color and guess to the history
+      history.push({ color: correctColor, guess: userGuess });
+      updateHistory();
+
+      // Generate a new color for the next round
+      correctColor = getRandomColor();
+      document.getElementById('colorBox').style.backgroundColor = correctColor;
+      document.getElementById('colorGuess').value = ''; // Clear input field
+    }
+
+    // Function to update the history section
+    function updateHistory() {
+      const historyList = document.getElementById('historyList');
+      historyList.innerHTML = '';
+      history.forEach((item, index) => {
+        const listItem = document.createElement('li');
+        listItem.textContent = `Prediction #${index + 1}: Color: ${item.color}, Guess: ${item.guess}`;
+        historyList.appendChild(listItem);
+      });
+    }
+
+    // Initial setup
+    document.getElementById('colorBox').style.backgroundColor = correctColor;
+  </script>
+</body>
+</html>
